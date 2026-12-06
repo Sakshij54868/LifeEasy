@@ -32,7 +32,7 @@ export default function DischargeDetail() {
       <Link to="/discharges" className="mb-3 inline-flex items-center text-sm text-slate-600 hover:text-slate-900"><ArrowLeft className="mr-1 h-4 w-4" /> All summaries</Link>
       <PageHeader title={d.patient_name} subtitle={`${d.file_name || "Typed text"} · uploaded ${time(d.created_at)}`}
         tags={<><Tag kind={d.ocr_method === "mock-ocr" ? "mock" : "demo"}>{METHOD_LABEL[d.ocr_method]}</Tag><Tag kind="mock">MOCK TRANSLATION</Tag><Tag kind="demo">DEMO DATA</Tag></>}
-        action={<Button variant="outline" data-testid="download-summary-btn" onClick={() => downloadText(`discharge_${lang}.txt`, toText(d, sections))}><Download className="mr-2 h-4 w-4" /> Download</Button>} />
+        action={<Button variant="outline" data-testid="download-summary-btn" onClick={() => downloadText(`discharge_${d.patient_name.replace(/[^a-z0-9]+/gi, "_")}_${lang}.txt`, toText(d, sections))}><Download className="mr-2 h-4 w-4" /> Download</Button>} />
       <Tabs value={lang} onValueChange={(v) => setLang(v as Lang)} className="mb-5">
         <TabsList>{LANGS.map((l) => <TabsTrigger key={l.k} value={l.k} data-testid={`summary-lang-${l.k}`}>{l.label}</TabsTrigger>)}</TabsList>
       </Tabs>

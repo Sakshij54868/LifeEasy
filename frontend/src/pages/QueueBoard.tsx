@@ -35,6 +35,7 @@ function WalkinDialog({ open, onOpenChange, doctors, defaultDoctor }: { open: bo
       const { data } = await api.post("/walkins", { ...form, age: form.age ? Number(form.age) : null });
       toast.success(`Walk-in token ${data.token_no} created`, { description: form.phone ? "SMS + WhatsApp confirmation sent (mock)." : "No phone - no alerts." });
       qc.invalidateQueries({ queryKey: ["queue"] });
+      qc.invalidateQueries({ queryKey: ["doctors"] });
       qc.invalidateQueries({ queryKey: ["notifications"] });
       onOpenChange(false);
     } catch (e) {
@@ -277,8 +278,8 @@ export default function QueueBoard() {
       {isLoading && <Loading />}
       {error && <ErrorBox message={errMsg(error)} />}
       {data && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-          <div className="space-y-5">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-5">
             <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white sm:grid-cols-5 sm:divide-y-0">
               <Stat label="Registered" value={data.stats.total} testId="stat-total" />
               <Stat label="Waiting" value={data.stats.waiting} testId="stat-waiting" />

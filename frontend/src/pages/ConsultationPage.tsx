@@ -230,7 +230,7 @@ export default function ConsultationPage() {
           <Panel title={step(3, "Transcript & translation")} testId="transcript-panel"><TranscriptStep c={c} onUpdate={setC} /></Panel>
         </div>
         <Panel title={step(4, "Clinical notes", <Sparkles className="h-4 w-4 text-amber-600" />)} testId="notes-panel">
-          <div className="mb-4"><SafetyNote>AI draft generated from the transcript (mock). It may be wrong or incomplete. Only a registered medical practitioner can approve these notes.</SafetyNote></div>
+          {c.notes_status !== "approved" && <div className="mb-4"><SafetyNote>AI draft generated from the transcript (mock). It may be wrong or incomplete. Only a registered medical practitioner can approve these notes.</SafetyNote></div>}
           <NotesStep c={c} onUpdate={setC} />
         </Panel>
       </div>

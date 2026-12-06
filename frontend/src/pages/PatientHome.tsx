@@ -180,13 +180,15 @@ export default function PatientHome() {
       await api.post(`/my/tokens/${t.id}/cancel`);
       toast.success("Token cancelled");
       qc.invalidateQueries({ queryKey: ["my-tokens"] });
+      qc.invalidateQueries({ queryKey: ["my-alerts"] });
     } catch (e) {
       toast.error(errMsg(e));
     }
   };
 
   const active = tokens?.filter((t) => !["done", "cancelled", "no_show"].includes(t.status)) ?? [];
-  const past = tokens?.filter((t) => ["done", "cancelled", "no_show"].includes(t.status)) ?? [];
+  const todayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const past = tokens?.filter((t) => t.date === todayIso && ["done", "cancelled", "no_show"].includes(t.status)) ?? [];
 
   return (
     <div>

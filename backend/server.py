@@ -203,6 +203,8 @@ async def refresh_near_turn(doctor: dict, date: str) -> None:
         return
     tokens = annotate(await load_queue(doctor["id"], date), doctor)
     for t in tokens:
+        if t["status"] == "near_turn" and t["position"] and t["position"] > NEAR_TURN_POSITIONS:
+            await db.tokens.update_one({"id": t["id"], "status": "near_turn"}, {"$set": {"status": "waiting", "updated_at": now_iso()}})
         if t["status"] == "waiting" and t["position"] and t["position"] <= NEAR_TURN_POSITIONS:
             await db.tokens.update_one({"id": t["id"], "status": "waiting"}, {"$set": {"status": "near_turn", "updated_at": now_iso()}})
             await audit(None, "token.near_turn", t["token_no"], {"auto": True})
@@ -245,6 +247,8 @@ async def change_status(token: dict, status: str, reason: str, member: dict) -> 
     first = next((t for t in tokens if t["status"] in LINE), None)
     out_of_order = status in SERVING and token["status"] in LINE and first and first["id"] != token["id"]
     reopened = token["status"] in TERMINAL and status in ACTIVE
+    if token["status"] in TERMINAL and status in TERMINAL:
+        raise HTTPException(status_code=400, detail="This visit is already closed")
     if (out_of_order or reopened) and not reason.strip():
         raise HTTPException(status_code=400, detail="A reason is required for out-of-order or reopened tokens")
     update = {"status": status, "updated_at": now_iso()}
