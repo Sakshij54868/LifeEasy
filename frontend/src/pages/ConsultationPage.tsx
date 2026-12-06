@@ -60,40 +60,44 @@ function RecordStep({ c, onUpdate }: { c: Consultation; onUpdate: (c: Consultati
     return () => clearInterval(id);
   }, [recording]);
 
-  const upload = async (source: "microphone" | "demo", duration: number, size: number) => {
+  const upload = async (source: "microphone" | "demo", duration: number, blob?: Blob) => {
     setBusy(true);
+    const fd = new FormData();
+    fd.append("source", source);
+    fd.append("duration_sec", String(duration));
+    if (blob) fd.append("file", blob, blob.type.includes("mp4") ? "consultation.mp4" : blob.type.includes("ogg") ? "consultation.ogg" : "consultation.webm");
     try {
-      onUpdate((await api.post(`/consultations/${c.id}/recording`, { source, duration_sec: duration, size_bytes: size })).data);
-      toast.success("Transcript ready (mock speech-to-text)");
+      onUpdate((await api.post(`/consultations/${c.id}/recording`, fd)).data);
+      toast.success(source === "microphone" ? "Transcript ready from your recording" : "Demo transcript loaded");
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
 
   const start = async () => {
     setSeconds(0);
-    rec.current = { chunks: [], source: "demo" };
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mr = new MediaRecorder(stream);
-      mr.ondataavailable = (e) => rec.current.chunks.push(e.data);
-      mr.start();
-      rec.current = { mr, stream, chunks: rec.current.chunks, source: "microphone" };
+      rec.current = { mr, stream, chunks: [], source: "microphone" };
+      mr.ondataavailable = (e) => { if (e.data.size) rec.current.chunks.push(e.data); };
+      mr.start(1000);
+      setRecording(true);
     } catch {
-      toast.message("Microphone unavailable - simulating recording");
+      toast.error("Microphone is blocked or unavailable. Allow microphone access in your browser, or use demo audio.");
     }
-    setRecording(true);
   };
 
   const stop = () => {
     setRecording(false);
-    const { mr, stream, source } = rec.current;
+    const { mr, stream } = rec.current;
     const dur = Math.max(seconds, 1);
-    if (mr && mr.state !== "inactive") {
-      mr.onstop = () => {
-        stream?.getTracks().forEach((t) => t.stop());
-        upload(source, dur, rec.current.chunks.reduce((n, b) => n + b.size, 0));
-      };
-      mr.stop();
-    } else upload("demo", dur, 0);
+    if (!mr || mr.state === "inactive") return;
+    mr.onstop = () => {
+      stream?.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(rec.current.chunks, { type: mr.mimeType || "audio/webm" });
+      if (blob.size < 1000) return toast.error("Recording was empty. Please try again and speak clearly.");
+      upload("microphone", dur, blob);
+    };
+    mr.stop();
   };
 
   const disabled = !c.consent.given || c.notes_status === "approved";
@@ -104,10 +108,10 @@ function RecordStep({ c, onUpdate }: { c: Consultation; onUpdate: (c: Consultati
       ) : (
         <Button data-testid="stop-recording-btn" onClick={stop} variant="outline" className="rec-pulse border-red-300 text-red-800"><Square className="mr-2 h-4 w-4 fill-current" /> Stop · {seconds}s</Button>
       )}
-      <Button variant="outline" data-testid="use-demo-audio-btn" disabled={disabled || busy || recording} onClick={() => upload("demo", 95, 0)}>Use demo audio</Button>
-      {busy && <span className="flex items-center gap-1.5 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Transcribing…</span>}
+      <Button variant="outline" data-testid="use-demo-audio-btn" disabled={disabled || busy || recording} onClick={() => upload("demo", 95)}>Use demo audio</Button>
+      {busy && <span className="flex items-center gap-1.5 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Transcribing your recording…</span>}
       {!c.consent.given && <span className="text-xs text-slate-500">Recording unlocks after consent.</span>}
-      {c.recording && <span className="text-xs text-slate-500" data-testid="recording-info">Last recording: {c.recording.duration_sec}s · {c.recording.source} · STT: {c.recording.stt_provider}</span>}
+      {c.recording && <span className="text-xs text-slate-500" data-testid="recording-info">Last recording: {c.recording.duration_sec}s · {c.recording.source === "microphone" ? "your voice" : "demo audio"} · speech-to-text: {c.recording.stt_provider === "mock" ? "demo" : "Whisper (live)"}{(c.transcript as any).language ? ` · spoken language: ${(c.transcript as any).language}` : ""}</span>}
     </div>
   );
 }
@@ -134,7 +138,7 @@ function TranscriptStep({ c, onUpdate }: { c: Consultation; onUpdate: (c: Consul
             </ol>
           ) : (
             <Button variant="outline" data-testid={`translate-${l.k}-btn`} disabled={!!busy} onClick={() => translate(l.k)}>
-              {busy === l.k && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Translate to {l.label} (mock)
+              {busy === l.k && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Translate to {l.label}
             </Button>
           )}
         </TabsContent>
@@ -220,7 +224,7 @@ export default function ConsultationPage() {
         title={`${c.patient_name}`}
         image="/images/doctor.jpg"
         subtitle={`Token ${c.token_no}${c.age ? ` · ${c.age} years` : ""} · Reason: ${c.reason || "not given"}`}
-        tags={<><Tag kind="mock">MOCK STT & TRANSLATION</Tag>{c.notes_status === "approved" ? <Tag kind="ok" testId="notes-status-tag">APPROVED</Tag> : c.notes_status === "draft" ? <Tag kind="ai" testId="notes-status-tag">AI DRAFT</Tag> : null}</>}
+        tags={<><Tag kind={c.recording?.stt_provider === "whisper-1" ? "ok" : "mock"}>{c.recording?.stt_provider === "whisper-1" ? "LIVE SPEECH-TO-TEXT" : "DEMO AUDIO = SAMPLE TRANSCRIPT"}</Tag>{c.notes_status === "approved" ? <Tag kind="ok" testId="notes-status-tag">APPROVED</Tag> : c.notes_status === "draft" ? <Tag kind="ai" testId="notes-status-tag">AI DRAFT</Tag> : null}</>}
       />
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
@@ -229,7 +233,7 @@ export default function ConsultationPage() {
           <Panel title={step(3, "Transcript & translation")} testId="transcript-panel"><TranscriptStep c={c} onUpdate={setC} /></Panel>
         </div>
         <Panel title={step(4, "Clinical notes", <Sparkles className="h-4 w-4 text-amber-600" />)} testId="notes-panel">
-          {c.notes_status !== "approved" && <div className="mb-4"><SafetyNote>AI draft generated from the transcript (mock). It may be wrong or incomplete. Only a registered medical practitioner can approve these notes.</SafetyNote></div>}
+          {c.notes_status !== "approved" && <div className="mb-4"><SafetyNote>AI draft generated from the transcript. It may be wrong or incomplete. Only a registered medical practitioner can approve these notes.</SafetyNote></div>}
           <NotesStep c={c} onUpdate={setC} />
         </Panel>
       </div>

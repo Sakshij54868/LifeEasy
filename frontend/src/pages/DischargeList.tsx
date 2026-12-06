@@ -8,7 +8,7 @@ import { time } from "@/lib/format";
 import type { Discharge } from "@/types";
 
 export const METHOD_LABEL: Record<string, string> = {
-  "pdf-text": "PDF text", "mock-ocr": "MOCK OCR", sample: "Sample", typed: "Typed",
+  "pdf-text": "PDF text", "mock-ocr": "MOCK OCR", "ai-ocr": "AI OCR", sample: "Sample", typed: "Typed",
 };
 
 export default function DischargeList() {
@@ -21,13 +21,13 @@ export default function DischargeList() {
       <PageHeader
         title={staff ? "Discharge decoder" : "My discharge summaries"}
         image="/images/chart.jpg"
-        subtitle={staff ? "Upload a discharge document; patients read a simplified, multilingual version linked to the source lines." : "Plain-language versions of your hospital discharge papers in English, Hindi and Marathi."}
-        tags={<><Tag kind="demo">DEMO DATA</Tag><Tag kind="mock">MOCK OCR</Tag></>}
-        action={staff && <Button data-testid="upload-discharge-btn" onClick={() => navigate("/discharges/new")}><FileUp className="mr-2 h-4 w-4" /> Upload discharge</Button>}
+        subtitle={staff ? "Upload a discharge document; patients read a simplified, multilingual version linked to the source lines." : "Upload your discharge report (PDF or photo) and read it in simple English, Hindi or Marathi."}
+        tags={<><Tag kind="demo">DEMO DATA</Tag><Tag kind="ai">AI SUMMARY · CHECK WITH DOCTOR</Tag></>}
+        action={<Button data-testid="upload-discharge-btn" onClick={() => navigate("/discharges/new")}><FileUp className="mr-2 h-4 w-4" /> {staff ? "Upload discharge" : "Upload my report"}</Button>}
       />
       {isLoading && <Loading />}
       {error && <ErrorBox message={errMsg(error)} />}
-      {data && data.length === 0 && <Empty title="No discharge summaries yet" hint={staff ? "Upload a PDF or image to create one." : "When the hospital uploads your discharge papers, they will appear here."} testId="discharge-empty" />}
+      {data && data.length === 0 && <Empty title="No discharge summaries yet" hint={staff ? "Upload a PDF or image to create one." : "Upload your discharge report, or wait for the hospital to add it."} testId="discharge-empty" />}
       {data && data.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="discharge-list">
           {data.map((d) => (

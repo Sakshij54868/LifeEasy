@@ -76,7 +76,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mb-3 flex flex-wrap gap-1.5">
             <Tag kind="demo">DEMO DATA</Tag>
             <Tag kind="mock">MOCK SMS/WHATSAPP</Tag>
-            <Tag kind="mock">MOCK AI</Tag>
+            <Tag kind="ai">AI NEEDS REVIEW</Tag>
           </div>
           <div className="flex items-center gap-3">
             <UserButton />
@@ -99,7 +99,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <main className="pb-24 lg:pb-10 lg:pl-64">
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:px-8" data-testid="demo-banner">
           <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5" />
-          Hackathon prototype · synthetic patients only · SMS/WhatsApp, speech-to-text, translation, OCR and AI notes run in <b>MOCK mode</b>. Not for real clinical use.
+          Hackathon prototype · synthetic patients only · SMS/WhatsApp alerts run in <b>MOCK mode</b> · AI transcripts, translations and summaries can be wrong and need doctor review. Not for real clinical use.
         </div>
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{me && <BackBar home={me.role === "patient" ? "/patient" : "/queue"} />}{children}</div>
       </main>

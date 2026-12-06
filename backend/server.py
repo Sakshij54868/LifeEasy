@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, IndexModel, ReturnDocument
@@ -28,11 +28,13 @@ try:  # launched as `backend.server` (the default)
     from backend.notify import notify_token, PROVIDER
     from backend import mock_ai
     from backend.seed import HOSPITAL, seed_all, seed_tokens
+    from backend import ai
 except ModuleNotFoundError:  # launched from inside backend/ as `server`
     from clerk_auth import clerk_router, require_user
     from notify import notify_token, PROVIDER
     import mock_ai
     from seed import HOSPITAL, seed_all, seed_tokens
+    import ai
 
 client = AsyncIOMotorClient(os.environ['MONGO_URL'])
 db = client[os.environ['DB_NAME']]
@@ -330,11 +332,11 @@ class NotesIn(BaseModel):
 
 
 class DischargeIn(BaseModel):
-    patient_name: str = Field(min_length=1, max_length=80)
-    patient_email: str = Field(min_length=3, max_length=120)
+    patient_name: str = Field(default="", max_length=80)
+    patient_email: str = Field(default="", max_length=120)
     text: str = Field(min_length=10, max_length=20000)
     file_name: str = Field(default="", max_length=200)
-    ocr_method: Literal["pdf-text", "mock-ocr", "sample", "typed"] = "typed"
+    ocr_method: Literal["pdf-text", "mock-ocr", "ai-ocr", "sample", "typed"] = "typed"
 
 
 class RoleIn(BaseModel):
@@ -592,16 +594,41 @@ async def consent(cid: str, body: ConsentIn, member: dict = Depends(require_role
 
 
 @api.post("/consultations/{cid}/recording")
-async def recording(cid: str, body: RecordingIn, member: dict = Depends(require_role("doctor", "admin"))):
+async def recording(cid: str, duration_sec: int = Form(0, ge=0, le=7200), source: Literal["microphone", "demo"] = Form("demo"),
+                    file: Optional[UploadFile] = File(None), member: dict = Depends(require_role("doctor", "admin"))):
     c = await get_consultation(cid, member)
     if not c["consent"].get("given"):
         raise HTTPException(status_code=400, detail="Patient consent is required before recording")
     if c["notes_status"] == "approved":
         raise HTTPException(status_code=400, detail="Notes are already approved")
-    rec = {**body.model_dump(), "stt_provider": "mock", "at": now_iso()}
-    transcript = {"en": mock_ai.transcript(c["script"], "en")}
-    await db.consultations.update_one({"id": c["id"]}, {"$set": {"recording": rec, "transcript": transcript, "updated_at": now_iso()}})
-    await audit(member, "consultation.transcribed", c["token_no"], {"provider": "mock", "source": body.source})
+    audio = await file.read() if file and source == "microphone" else b""
+    if len(audio) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Recording is larger than 25 MB")
+    if audio:
+        try:
+            text = await ai.transcribe(audio, file.filename or "consultation.webm")
+        except Exception as exc:
+            logger.error("whisper failed: %s", exc)
+            raise HTTPException(status_code=502, detail="Speech-to-text failed. Please try recording again.")
+        if len(text) < 2:
+            raise HTTPException(status_code=400, detail="No speech was detected in the recording. Please speak closer to the microphone.")
+        try:
+            st = await ai.structure_transcript(text)
+        except Exception as exc:
+            logger.error("structure failed: %s", exc)
+            st = {"language": "", "original": [text], "en": [text]}
+        transcript = {"en": st["en"], "original": st["original"], "language": st["language"]}
+        if st["language"] in ("hi", "mr"):
+            transcript[st["language"]] = st["original"]
+        rec = {"duration_sec": duration_sec, "size_bytes": len(audio), "source": "microphone", "stt_provider": "whisper-1", "at": now_iso()}
+        live = True
+    else:
+        transcript = {"en": mock_ai.transcript(c["script"], "en")}
+        rec = {"duration_sec": duration_sec, "size_bytes": 0, "source": "demo", "stt_provider": "mock", "at": now_iso()}
+        live = False
+    await db.consultations.update_one({"id": c["id"]}, {"$set": {"recording": rec, "transcript": transcript, "live": live,
+                                                                "updated_at": now_iso()}})
+    await audit(member, "consultation.transcribed", c["token_no"], {"provider": rec["stt_provider"]})
     return await get_consultation(cid, member)
 
 
@@ -610,7 +637,15 @@ async def translate(cid: str, lang: Literal["hi", "mr"], member: dict = Depends(
     c = await get_consultation(cid, member)
     if not c["transcript"].get("en"):
         raise HTTPException(status_code=400, detail="Record the consultation first")
-    await db.consultations.update_one({"id": c["id"]}, {"$set": {f"transcript.{lang}": mock_ai.transcript(c["script"], lang)}})
+    if c.get("live"):
+        try:
+            lines = await ai.translate_lines(c["transcript"]["en"], lang)
+        except Exception as exc:
+            logger.error("translate failed: %s", exc)
+            raise HTTPException(status_code=502, detail="Translation failed. Please try again.")
+    else:
+        lines = mock_ai.transcript(c["script"], lang)
+    await db.consultations.update_one({"id": c["id"]}, {"$set": {f"transcript.{lang}": lines}})
     return await get_consultation(cid, member)
 
 
@@ -621,9 +656,16 @@ async def draft(cid: str, member: dict = Depends(require_role("doctor", "admin")
         raise HTTPException(status_code=400, detail="Record the consultation first")
     if c["notes_status"] == "approved":
         raise HTTPException(status_code=400, detail="Notes are already approved")
-    await db.consultations.update_one({"id": c["id"]}, {"$set": {"notes": mock_ai.draft_notes(c["script"]), "notes_status": "draft",
-                                                                "updated_at": now_iso()}})
-    await audit(member, "consultation.ai_draft", c["token_no"], {"provider": "mock"})
+    if c.get("live"):
+        try:
+            notes = await ai.draft_notes(c["transcript"]["en"])
+        except Exception as exc:
+            logger.error("draft failed: %s", exc)
+            raise HTTPException(status_code=502, detail="AI draft failed. Please try again.")
+    else:
+        notes = mock_ai.draft_notes(c["script"])
+    await db.consultations.update_one({"id": c["id"]}, {"$set": {"notes": notes, "notes_status": "draft", "updated_at": now_iso()}})
+    await audit(member, "consultation.ai_draft", c["token_no"], {"provider": "gpt" if c.get("live") else "mock"})
     return await get_consultation(cid, member)
 
 
@@ -659,7 +701,7 @@ MAX_UPLOAD = 10 * 1024 * 1024
 
 
 @api.post("/discharges/extract")
-async def extract_discharge(file: UploadFile = File(...), member: dict = Depends(require_role(*STAFF))):
+async def extract_discharge(file: UploadFile = File(...), member: dict = Depends(current_member)):
     content = await file.read()
     if len(content) > MAX_UPLOAD:
         raise HTTPException(status_code=413, detail="File is larger than 10 MB")
@@ -675,31 +717,67 @@ async def extract_discharge(file: UploadFile = File(...), member: dict = Depends
         return {"method": "mock-ocr", "text": mock_ai.SAMPLE_DISCHARGE_TEXT,
                 "note": "Scanned PDF: MOCK OCR returned demo text - review and correct before saving."}
     if (file.content_type or "").startswith("image/") or name.endswith((".png", ".jpg", ".jpeg", ".webp")):
+        try:
+            text = await ai.ocr_image(content)
+        except Exception as exc:
+            logger.error("ocr failed: %s", exc)
+            text = ""
+        if len(text) >= 20:
+            return {"method": "ai-ocr", "text": text, "note": "Text read from your image by AI OCR. Please check it against the paper before saving."}
         return {"method": "mock-ocr", "text": mock_ai.SAMPLE_DISCHARGE_TEXT,
-                "note": "MOCK OCR: demo text, not read from your image. Edit it to match the document before saving."}
+                "note": "Could not read this image, so demo text was filled in. Replace it with the text from your document."}
     raise HTTPException(status_code=400, detail="Upload a PDF or an image (PNG/JPG)")
 
 
 @api.get("/discharges/sample")
-async def sample_discharge(member: dict = Depends(require_role(*STAFF))):
+async def sample_discharge(member: dict = Depends(current_member)):
     return {"method": "sample", "text": mock_ai.SAMPLE_DISCHARGE_TEXT, "note": "Synthetic sample discharge summary."}
 
 
 @api.post("/discharges")
-async def create_discharge(body: DischargeIn, member: dict = Depends(require_role(*STAFF))):
-    email = body.patient_email.strip().lower()
+async def create_discharge(body: DischargeIn, member: dict = Depends(current_member)):
+    if member["role"] == "patient":
+        email, name = member.get("email") or "", body.patient_name.strip() or member.get("name") or "Patient"
+    else:
+        email, name = body.patient_email.strip().lower(), body.patient_name.strip()
+        if not name:
+            raise HTTPException(status_code=400, detail="Enter the patient name")
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(status_code=400, detail="Enter a valid patient email")
-    summary = mock_ai.simplify(body.text)
+    summary, method = await build_summary(body.text)
     if not summary["en"]:
-        raise HTTPException(status_code=400, detail="No recognisable sections (Diagnosis, Medications, Advice, Follow-up, Warning signs) found")
-    doc = {"id": str(uuid.uuid4()), "patient_name": body.patient_name.strip(), "patient_email": email,
+        raise HTTPException(status_code=400, detail="Could not find discharge details (diagnosis, medicines, advice, follow-up or warning signs) in this text")
+    doc = {"id": str(uuid.uuid4()), "patient_name": name, "patient_email": email,
            "file_name": body.file_name, "ocr_method": body.ocr_method, "ocr_text": body.text, "summary": summary,
-           "uploaded_by": member["user_id"], "uploaded_by_name": member.get("name", ""), "created_at": now_iso()}
+           "summary_method": method, "uploaded_by": member["user_id"], "uploaded_by_name": member.get("name", ""),
+           "uploaded_by_role": member["role"], "created_at": now_iso()}
     await db.discharges.insert_one(doc)
     doc.pop("_id", None)
-    await audit(member, "discharge.uploaded", body.patient_name, {"method": body.ocr_method})
+    await audit(member, "discharge.uploaded", name, {"method": body.ocr_method, "summary": method})
     return doc
+
+
+async def build_summary(text: str) -> tuple[dict, str]:
+    if text.strip() == mock_ai.SAMPLE_DISCHARGE_TEXT.strip():
+        return mock_ai.simplify(text), "rule-based"
+    try:
+        res = await ai.simplify(text)
+        lines = res["lines"]
+        order = {k: i for i, k in enumerate(ai.SECTION_KEYS)}
+        sections = sorted(res["sections"], key=lambda s: order[s["key"]])
+
+        def src(n):
+            return lines[n - 1].strip() if 0 < n <= len(lines) else ""
+
+        out = {lang: [{"key": s["key"], "title": mock_ai.TITLES[lang][s["key"]],
+                       "items": [{"text": str(it.get(lang) or it.get("en") or ""), "source": src(int(it.get("source_line") or 0)),
+                                  "source_line": int(it.get("source_line") or 0)} for it in s.get("items", [])]}
+                      for s in sections if s.get("items")] for lang in ("en", "hi", "mr")}
+        if out["en"]:
+            return out, "ai"
+    except Exception as exc:
+        logger.error("simplify failed: %s", exc)
+    return mock_ai.simplify(text), "rule-based"
 
 
 def discharge_scope(member: dict) -> dict:

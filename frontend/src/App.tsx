@@ -31,7 +31,7 @@ function RoleHome() {
   useEffect(() => {
     if (!me) return;
     const wanted = loginRole();
-    if (wanted !== "patient" && wanted !== me.role) {
+    if (me.role === "patient" && wanted !== "patient") {
       toast.warning(`Your account is not set up as ${ROLE_LABEL[wanted]} yet`, {
         description: "Ask the hospital admin to assign your role in Users & roles. You are signed in as " + ROLE_LABEL[me.role] + ".",
         duration: 10000,
@@ -76,7 +76,7 @@ export default function App() {
           <Route path="/queue" element={page(<QueueBoard />, STAFF)} />
           <Route path="/consultation/:tokenId" element={page(<ConsultationPage />, ["doctor", "admin"])} />
           <Route path="/discharges" element={page(<DischargeList />)} />
-          <Route path="/discharges/new" element={page(<DischargeUpload />, STAFF)} />
+          <Route path="/discharges/new" element={page(<DischargeUpload />)} />
           <Route path="/discharges/:id" element={page(<DischargeDetail />)} />
           <Route path="/medicines" element={page(<MedicineComparator />)} />
           <Route path="/notifications" element={page(<NotificationsPage />, STAFF)} />
