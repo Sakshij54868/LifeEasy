@@ -24,7 +24,24 @@ export const Tag = ({ kind, children, testId }: { kind: keyof typeof TAG_CLS; ch
   </span>
 );
 
-export const PageHeader = ({ title, subtitle, tags, action }: { title: string; subtitle?: string; tags?: React.ReactNode; action?: React.ReactNode }) => (
+export const PageHeader = ({ title, subtitle, tags, action, image }: { title: string; subtitle?: string; tags?: React.ReactNode; action?: React.ReactNode; image?: string }) => {
+  if (image) {
+    return (
+      <div className="relative mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="page-hero">
+        <img src={image} alt="" className="absolute inset-y-0 right-0 hidden h-full w-[42%] object-cover md:block" />
+        <div className="absolute inset-y-0 right-0 hidden w-[42%] bg-gradient-to-r from-white via-white/40 to-transparent md:block" />
+        <div className="cross-pattern relative flex flex-col gap-4 p-5 sm:p-7 md:max-w-[62%]">
+          <div className="flex flex-wrap gap-1.5">{tags}</div>
+          <div>
+            <h1 data-testid="page-title" className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
+            {subtitle && <p className="mt-1 max-w-xl text-sm text-slate-600">{subtitle}</p>}
+          </div>
+          {action && <div className="flex flex-wrap gap-2">{action}</div>}
+        </div>
+      </div>
+    );
+  }
+  return (
   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
       <div className="mb-2 flex flex-wrap gap-1.5">{tags}</div>
@@ -33,7 +50,8 @@ export const PageHeader = ({ title, subtitle, tags, action }: { title: string; s
     </div>
     {action && <div className="flex flex-wrap gap-2">{action}</div>}
   </div>
-);
+  );
+};
 
 export const Panel = ({ title, right, children, className, testId }: { title?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; className?: string; testId?: string }) => (
   <section data-testid={testId} className={cn("rounded-lg border border-slate-200 bg-white", className)}>

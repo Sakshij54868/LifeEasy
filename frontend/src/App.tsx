@@ -19,6 +19,7 @@ import MedicineComparator from "@/pages/MedicineComparator";
 import NotificationsPage from "@/pages/NotificationsPage";
 import AdminUsers from "@/pages/AdminUsers";
 import AuditPage from "@/pages/AuditPage";
+import WaitingDisplay from "@/pages/WaitingDisplay";
 
 const STAFF: Role[] = ["admin", "doctor", "receptionist"];
 
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="/notifications" element={page(<NotificationsPage />, STAFF)} />
           <Route path="/admin/users" element={page(<AdminUsers />, ["admin"])} />
           <Route path="/admin/audit" element={page(<AuditPage />, ["admin"])} />
+          <Route path="/display" element={<WaitingDisplay />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <Toaster position="top-right" richColors />

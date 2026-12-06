@@ -194,6 +194,7 @@ export default function PatientHome() {
     <div>
       <PageHeader
         title="My queue token"
+        image="/images/ward.jpg"
         subtitle="Track your place in the doctor's queue. This page refreshes every few seconds."
         tags={<><Tag kind="demo">DEMO DATA</Tag><Tag kind="mock">MOCK SMS/WHATSAPP</Tag></>}
         action={<Button data-testid="book-appointment-btn" onClick={() => setOpen(true)}><CalendarPlus className="mr-2 h-4 w-4" /> Book appointment</Button>}

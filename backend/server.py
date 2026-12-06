@@ -380,6 +380,27 @@ async def doctors(member: dict = Depends(current_member)):
     return docs
 
 
+@api.get("/display")
+async def waiting_room_display():
+    """Public waiting-room screen: token numbers and rooms only, no patient details."""
+    date = today()
+    boards, called = [], []
+    for d in await db.doctors.find({}, {"_id": 0, "email": 0}).to_list(100):
+        tokens = annotate(await load_queue(d["id"], date), d)
+        serving = [t for t in tokens if t["status"] in SERVING]
+        line = [t for t in tokens if t["status"] in LINE]
+        boards.append({
+            "doctor": d["name"], "department": d["department"], "room": d["room"],
+            "serving": [{"token_no": t["token_no"], "status": t["status"]} for t in serving],
+            "next": [{"token_no": t["token_no"], "status": t["status"]} for t in line[:3]],
+            "waiting": len(line), "est_wait_min": (len(line) + len(serving)) * d["avg_consult_min"],
+        })
+        called += [{"token_no": t["token_no"], "room": d["room"], "called_at": t["called_at"]}
+                   for t in tokens if t.get("called_at") and t["status"] in SERVING]
+    called.sort(key=lambda x: x["called_at"], reverse=True)
+    return {"hospital": HOSPITAL["name"], "date": date, "boards": boards, "recent_calls": called[:6]}
+
+
 # ---------------- Patient ----------------
 @api.post("/appointments")
 async def book_appointment(body: AppointmentIn, member: dict = Depends(require_role("patient"))):

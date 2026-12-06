@@ -73,3 +73,13 @@ body {
     50% { box-shadow: 0 0 0 10px rgba(185, 28, 28, 0); }
 }
 .rec-pulse { animation: rec-pulse 1.4s ease-in-out infinite; }
+
+.cross-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M18 14h4v4h4v4h-4v4h-4v-4h-4v-4h4z' fill='%23047857' fill-opacity='0.035'/%3E%3C/svg%3E");
+}
+
+@keyframes display-flash {
+    0%, 100% { background-color: rgba(255, 255, 255, 0.04); }
+    50% { background-color: rgba(252, 211, 77, 0.22); }
+}
+.display-flash { animation: display-flash 1s ease-in-out 6; }

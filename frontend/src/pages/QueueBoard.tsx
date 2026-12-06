@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ChevronsUp, Loader2, Megaphone, MoreHorizontal, Stethoscope, UserPlus } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUp, Loader2, Megaphone, Monitor, MoreHorizontal, Stethoscope, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -257,9 +257,11 @@ export default function QueueBoard() {
     <div>
       <PageHeader
         title={me?.role === "doctor" ? "My OPD queue" : "Queueless OPD board"}
+        image="/images/reception.jpg"
         subtitle="Online bookings and walk-ins in one doctor-specific queue. Auto-refreshes every 5 seconds."
         tags={<><Tag kind="demo">DEMO DATA</Tag><Tag kind="mock">MOCK SMS/WHATSAPP</Tag></>}
         action={<>
+          <Button variant="outline" asChild data-testid="open-display-btn"><a href="/display" target="_blank" rel="noreferrer"><Monitor className="mr-2 h-4 w-4" /> TV display</a></Button>
           <Button variant="outline" data-testid="call-next-btn" onClick={callNext} disabled={calling || !current}>{calling ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Megaphone className="mr-2 h-4 w-4" />} Call next</Button>
           {me?.role !== "doctor" && <Button data-testid="register-walkin-btn" onClick={() => setWalkin(true)}><UserPlus className="mr-2 h-4 w-4" /> Register walk-in</Button>}
         </>}

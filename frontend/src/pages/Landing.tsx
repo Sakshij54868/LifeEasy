@@ -32,17 +32,19 @@ const TokenPreview = () => (
 export default function Landing() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <div className="cross-pattern">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-8">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-700 text-white"><HeartPulse className="h-5 w-5" /></div>
           <span className="text-lg font-semibold">Life Easy</span>
         </div>
         <div className="flex gap-2">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex" data-testid="landing-display-btn"><a href="/display">Waiting-room display</a></Button>
           <Button asChild variant="ghost" data-testid="landing-signin-btn"><Link to="/sign-in">Sign in</Link></Button>
           <Button asChild data-testid="landing-signup-btn"><Link to="/sign-up">Create account</Link></Button>
         </div>
       </header>
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:pt-20">
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-10 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
         <div>
           <div className="mb-5 flex flex-wrap gap-1.5">
             <Tag kind="demo">DEMO HOSPITAL</Tag><Tag kind="mock">MOCK INTEGRATIONS</Tag>
@@ -58,8 +60,12 @@ export default function Landing() {
             <Button asChild size="lg" variant="outline" data-testid="hero-signin-btn"><Link to="/sign-in">I already have an account</Link></Button>
           </div>
         </div>
-        <div className="flex justify-center lg:justify-end"><TokenPreview /></div>
+        <div className="relative flex justify-center lg:justify-end">
+          <img src="/images/reception.jpg" alt="Hospital reception desk helping a patient" className="h-[520px] w-full max-w-md rounded-2xl object-cover object-bottom" />
+          <div className="absolute -bottom-6 left-0 w-[85%] max-w-sm sm:left-6 lg:-left-10"><TokenPreview /></div>
+        </div>
       </section>
+      </div>
       <section className="border-t border-slate-200 bg-white">
         <div className="mx-auto grid max-w-7xl gap-px px-4 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-5">
           {FEATURES.map((f) => (
@@ -68,6 +74,20 @@ export default function Landing() {
               <h3 className="mt-3 text-base font-semibold text-slate-900">{f.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.text}</p>
             </div>
+          ))}
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            { img: "/images/doctor.jpg", title: "For doctors", text: "Record with consent, review tri-lingual transcripts and approve AI draft notes." },
+            { img: "/images/chart.jpg", title: "For patients", text: "Discharge papers explained in English, Hindi and Marathi, line by line." },
+            { img: "/images/pharmacy.jpg", title: "At the pharmacy", text: "Same salt, same strength, lower price: compare before you buy." },
+          ].map((c) => (
+            <figure key={c.title} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <img src={c.img} alt={c.title} className="h-52 w-full object-cover" />
+              <figcaption className="p-5"><div className="font-semibold text-slate-900">{c.title}</div><p className="mt-1 text-sm text-slate-600">{c.text}</p></figcaption>
+            </figure>
           ))}
         </div>
       </section>

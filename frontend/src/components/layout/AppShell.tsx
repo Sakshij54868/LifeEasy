@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { UserButton } from "@clerk/react";
-import { Bell, ClipboardList, FileText, HeartPulse, LayoutList, Pill, ShieldCheck, Ticket, Users } from "lucide-react";
+import { Bell, ClipboardList, ExternalLink, FileText, HeartPulse, LayoutList, Monitor, Pill, ShieldCheck, Ticket, Users } from "lucide-react";
 import { useMe } from "@/lib/api";
 import { ROLE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -42,13 +42,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="border-b border-slate-200 px-5 py-4"><Brand /></div>
+        <div className="cross-pattern border-b border-slate-200 bg-emerald-50/40 px-5 py-4"><Brand /></div>
         <nav data-testid="sidebar-nav" className="flex-1 space-y-1 px-3 py-4">
           {items.map((n) => (
             <NavLink key={n.to} to={n.to} className={linkCls} data-testid={`nav-${n.to.replace(/\//g, "-").slice(1)}`}>
               <n.icon className="h-4 w-4" /> {n.label}
             </NavLink>
           ))}
+          {me && me.role !== "patient" && (
+            <a href="/display" target="_blank" rel="noreferrer" data-testid="nav-display" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              <Monitor className="h-4 w-4" /> Waiting-room TV <ExternalLink className="ml-auto h-3.5 w-3.5" />
+            </a>
+          )}
         </nav>
         <div className="border-t border-slate-200 p-4">
           <div className="mb-3 flex flex-wrap gap-1.5">

@@ -102,7 +102,7 @@ export default function MedicineComparator() {
 
   return (
     <div>
-      <PageHeader title="Medicine price comparator" subtitle="Match by ingredient, strength, dosage form and release type, then compare prices in ₹."
+      <PageHeader title="Medicine price comparator" image="/images/pharmacy.jpg" subtitle="Match by ingredient, strength, dosage form and release type, then compare prices in ₹."
         tags={<><Tag kind="demo">DEMO PRICES</Tag><Tag kind="mock">MOCK OCR</Tag></>} />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); search(q); }}>

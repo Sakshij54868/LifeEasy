@@ -220,6 +220,7 @@ export default function ConsultationPage() {
       <Button variant="ghost" size="sm" className="mb-3 -ml-2" data-testid="back-to-queue-btn" onClick={() => navigate("/queue")}><ArrowLeft className="mr-1 h-4 w-4" /> Queue</Button>
       <PageHeader
         title={`${c.patient_name}`}
+        image="/images/doctor.jpg"
         subtitle={`Token ${c.token_no}${c.age ? ` · ${c.age} years` : ""} · Reason: ${c.reason || "not given"}`}
         tags={<><Tag kind="mock">MOCK STT & TRANSLATION</Tag>{c.notes_status === "approved" ? <Tag kind="ok" testId="notes-status-tag">APPROVED</Tag> : c.notes_status === "draft" ? <Tag kind="ai" testId="notes-status-tag">AI DRAFT</Tag> : null}</>}
       />

@@ -20,6 +20,7 @@ export default function DischargeList() {
     <div>
       <PageHeader
         title={staff ? "Discharge decoder" : "My discharge summaries"}
+        image="/images/chart.jpg"
         subtitle={staff ? "Upload a discharge document; patients read a simplified, multilingual version linked to the source lines." : "Plain-language versions of your hospital discharge papers in English, Hindi and Marathi."}
         tags={<><Tag kind="demo">DEMO DATA</Tag><Tag kind="mock">MOCK OCR</Tag></>}
         action={staff && <Button data-testid="upload-discharge-btn" onClick={() => navigate("/discharges/new")}><FileUp className="mr-2 h-4 w-4" /> Upload discharge</Button>}
