@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only retest of the user bug 'back buttons missing and hard to find doctor/receptionist login' on the public preview URL, at desktop 1920 and mobile 390 (sign-in also at 450). Everything requested passed. (1) The global Back bar (back-btn and back-home-link) shows on /discharges, /discharges/:id, /discharges/new, /medicines, /notifications, /consultation/:id, /admin/users and /admin/audit. It is hidden on the role home: /queue for doctor, receptionist and admin, /patient for patient. Back follows browser history (notifications->medicines->discharges, detail->list, consult->queue, audit->users). On a direct page load (history idx 0) it falls back to the parent: consultation->/queue, discharge detail->/discharges, other pages->role home. The Home link goes to the role home. (2) auth-back-home on /sign-in and /sign-up returns to '/'. (3) display-home-link on /display returns to '/'. (4) On the landing page, the header Staff login button links to /sign-in?as=doctor, and the login-by-role block has 4 cards linking to /sign-in?as=patient|doctor|receptionist|admin. (5) The sign-in role picker preselects and highlights the role from ?as=, switching role updates the hint and sessionStorage le_login_as, the Clerk form renders below, and there is no horizontal overflow at 1920/450/390. (6) A patient ticket after /sign-in?as=doctor lands on /patient with the warning toast 'Your account is not set up as Doctor yet ... You are signed in as Patient.' and clears le_login_as; the toast does not repeat on a later visit to '/'. Real doctor (priya), admin and receptionist land on /queue with no toast. (7) Regression: the consultation page and discharge detail render fine, and the old page-specific back links are gone.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sign-in desktop (1920)", "issues": ["Large empty vertical gap between 'Back to home' and the role picker (the column uses justify-center). Cosmetic only."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: the le_login_as sessionStorage value is only cleared by RoleHome on '/'. If a user picks Doctor and then signs in through a flow that does not pass through '/', the value stays set and the toast may fire on a later visit to '/'. Consider clearing it in AppShell when 'me' loads.",
+    "Optional: reduce the empty space above the role picker on the desktop sign-in page."
+  ],
+  "critical_code_review_comments": [
+    "BackBar uses window.history.state.idx > 0 to decide between navigate(-1) and the parent route. This works, but if the previous entry is /sign-in (for example a Clerk redirect_url sign-in straight to a deep page), Back could return to the sign-in route. Low impact.",
+    "The receptionist hint does not say 'in Users & roles' the way the doctor hint does. Small wording inconsistency."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped as requested)", "frontend": "100%"},
+  "seed_data_creation": "None. No records created. Opening a consultation added an audit entry 'consultation.opened' for GEN-102 by Priya.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Tickets: `python scripts/demo_users.py tokens` then `python scripts/test_ticket.py patient doctor admin receptionist > /tmp/tickets.json`. The browser_automation script can json.load('/tmp/tickets.json'). Each ticket is single-use, so regenerate per browser call. Consult buttons are data-testid open-consult-<TOKEN> (buttons, not links)."
+}

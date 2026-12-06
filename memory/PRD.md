@@ -30,6 +30,11 @@ Patient (books/tracks token, reads discharge, compares prices), Receptionist (wa
 - Hospital theme: medical-cross pattern, hospital photos (stored in /frontend/public/images) on landing, sign-in, and page hero banners
 - Testing: iteration_2 backend 32/32; display called_at/recent-calls + mobile header fixes applied after
 
+## Implemented (2026-12-06, iteration 3)
+- Global Back + Home bar on all inner pages; Back to home on sign-in/sign-up and TV display
+- Role login entry points: landing "Staff login" + 4 role cards (/sign-in?as=role), sign-in role picker with hints, toast when chosen staff role isn't assigned yet
+- Testing: iteration_3 frontend 100%
+
 ## Backlog
 - P0: Set ADMIN_EMAIL for the real admin; demo accounts exist only on preview Clerk instance
 - P1: Real Twilio SMS/WhatsApp provider; real STT/translation/LLM notes/OCR (Emergent LLM key)
