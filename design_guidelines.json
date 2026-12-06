@@ -1,0 +1,118 @@
+{
+  "name": "Life Easy",
+  "description": "Hospital operations & queueless care suite for Indian outpatient clinics; patients, receptionists, doctors and admins on desktop and mobile web",
+  "build_now": "Choose the smallest useful set of features from the user's scope that delivers the fastest aha moment through a complete core workflow, honoring explicit user priorities.",
+  "tokens": {
+    "colors": {
+      "primary": "#047857",
+      "on-primary": "#ffffff",
+      "primary-container": "#ecfdf5",
+      "on-primary-container": "#065f46",
+      "background": "#f8fafc",
+      "surface": "#ffffff",
+      "surface-container": "#f1f5f9",
+      "on-surface": "#0f172a",
+      "on-surface-variant": "#475569",
+      "outline": "#64748b",
+      "outline-variant": "#e2e8f0",
+      "error": "#b91c1c",
+      "on-error": "#ffffff",
+      "error-container": "#fef2f2",
+      "on-error-container": "#991b1b",
+      "success-container": "#ecfdf5",
+      "on-success-container": "#065f46",
+      "warning-container": "#fffbeb",
+      "on-warning-container": "#92400e",
+      "info-container": "#eff6ff",
+      "on-info-container": "#1e40af",
+      "chart-1": "#047857",
+      "chart-2": "#0284c7",
+      "chart-3": "#d97706",
+      "chart-4": "#7c3aed"
+    },
+    "typography": {
+      "headline-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "24px", "fontWeight": 600, "lineHeight": 1.25},
+      "headline-md": {"fontFamily": "Plus Jakarta Sans", "fontSize": "18px", "fontWeight": 600, "lineHeight": 1.35},
+      "body-md": {"fontFamily": "Plus Jakarta Sans", "fontSize": "14px", "fontWeight": 400, "lineHeight": 1.5},
+      "label-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "14px", "fontWeight": 500, "lineHeight": 1.4},
+      "label-md": {"fontFamily": "Plus Jakarta Sans", "fontSize": "12px", "fontWeight": 500, "lineHeight": 1.4},
+      "number-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "28px", "fontWeight": 600, "lineHeight": 1.2, "fontFeature": "tnum"},
+      "body-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "16px", "fontWeight": 400, "lineHeight": 1.6},
+      "display-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "40px", "fontWeight": 600, "lineHeight": 1.15}
+    },
+    "rounded": {"sm": "4px", "md": "8px", "lg": "12px", "full": "9999px"},
+    "spacing": {"base": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "control": "36px", "row": "44px", "content-max": "1280px"},
+    "components": {
+      "button-primary": {"backgroundColor": "{colors.primary}", "textColor": "{colors.on-primary}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "button-secondary": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "input": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "nav-item-active": {"backgroundColor": "{colors.primary-container}", "textColor": "{colors.on-primary-container}", "rounded": "{rounded.md}"},
+      "table-header": {"backgroundColor": "{colors.surface-container}", "textColor": "{colors.on-surface-variant}", "height": "40px"},
+      "table-row": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "height": "{spacing.row}"},
+      "badge-status": {"backgroundColor": "{colors.success-container}", "textColor": "{colors.on-success-container}", "rounded": "{rounded.full}"}
+    }
+  },
+  "guidelines": {
+    "overview": [
+      "Category: healthcare; sub-category: outpatient hospital workflow & queueless patient care.",
+      "Users and usage: Patients on phones tracking tokens and medicine prices; Receptionists at busy counters triaging walk-ins; Doctors in consultation chambers reviewing transcriptions and approving AI clinical notes; Admins auditing overrides and SMS logs.",
+      "What suits it: Clean hospital dashboard tone, crisp clinical teal-emerald, instant role switching for judges, high tabular density for OPD staff, high-contrast token tracker for anxious patients.",
+      "Concept: The clinical clinical tally slip (OPD parchment token + live counter indicator). Brand moment: Emerald crossbar sign-in panel and OPD token pass with live position countdown.",
+      "User choices: Clean hospital dashboard style; High readability with role-based workspaces; Status badges for queue and review states; Clear badges for Demo Data, Mock Integration, AI Draft, and safety disclaimers; INR (₹) currency, Clerk sign-in, English/Hindi/Marathi translations.",
+      "This design is deliberate: its fonts, colours, flat surfaces, spacing and calm motion take precedence over generic visual defaults."
+    ],
+    "colors": [
+      "Clinical emerald (#047857) drawn from modern Indian healthcare scrub greens and pharmacy crossmarks; slate grey neutral family.",
+      "The primary marks the main action, the selected item, links and focus; everything else stays neutral.",
+      "Statuses: Waiting -> warning-container (#fffbeb / #92400e), Near Turn -> info-container (#eff6ff / #1e40af), Called -> primary-container (#ecfdf5 / #065f46), In Consultation -> primary-container (#ecfdf5 / #047857), Done -> success-container (#ecfdf5 / #065f46), No-Show/Cancelled -> error-container (#fef2f2 / #991b1b), AI Draft -> warning-container (#fffbeb / #92400e), Approved -> success-container (#ecfdf5 / #065f46). Each shows its word in a pill of its container colour with on-container text."
+    ],
+    "typography": [
+      "Plus Jakarta Sans from Google Fonts at 400, 500 and 600 for all work screens: geometric clarity with open counters that make Indian medical records, dosages and token digits instantly legible.",
+      "Labels 12px in on-surface-variant, the smallest size used. Amounts in INR (₹), counts, times (IST hh:mm a) in tabular figures, upright and right-aligned in tables; Token IDs (OPD-101) left-aligned. Sentence case."
+    ],
+    "layout": [
+      "Navigation: Sidebar with hospital header, active clinic selector (Apex Super Speciality Hospital, Mumbai), role switcher pill bar (Patient, Receptionist, Doctor, Admin) for instant demo evaluation, destinations in order with line icons.",
+      "Content up to 1280px with 24px gutters; each page header has its title on the left, clear Demo Data / Mock Integration tags, and its main button on the right; 4px spacing grid, 44px table rows, 16px card padding.",
+      "Breakpoints: desktop from 1024px; tablet 768 to 1023px; phone below 768px with sticky bottom navigation for Patient view, stacked token cards, 44px touch targets and no sideways scroll."
+    ],
+    "elevation_and_depth": [
+      "Flat: cards and tables have a 1px outline-variant border; one soft shadow only for menus, popovers and dialogs."
+    ],
+    "shapes": [
+      "8px corners on buttons, inputs and cards; 12px on dialogs; fully round for pills and avatars."
+    ],
+    "components": [
+      "States: hover tints the surface, focus shows a 2px primary ring, disabled is dimmed, and a working button shows a spinner.",
+      "Names (patients, doctors, generic salts) show in full and wrap to two lines; Token IDs (e.g. #TK-108), phone numbers and prices stay on one line in a column wide enough for them.",
+      "Tables: numbers and their header share one right edge; the header row spans the table and stays visible while scrolling; 1px row dividers; most urgent OPD tokens first.",
+      "Status pills fit their word on one line rather than a fixed width.",
+      "Inputs have a visible label above; search fields leave room for their icon; errors sit under the field and keep what was typed.",
+      "Filter bars hold search and up to two controls in one row; other filters sit in a Filters panel with removable chips.",
+      "Key numbers: one bordered row, label above the value, no icon circles or sparklines.",
+      "Charts: bars from zero, one series in the primary, up to six labels, none overlapping.",
+      "Icons from one line-icon set (lucide-react); on work screens, images only from the user, otherwise initials. Motion: 150ms colour and opacity changes on hover and focus; nothing moves on its own.",
+      "Signature: 1) Token Pass Card with perforated border, active queue position ('2 Ahead'), estimated wait in minutes, and simulated SMS/WhatsApp alert dispatch pill; 2) Tri-Lingual Audio-Transcript Chamber with Consent Banner, Record Pulse, and tabs for English/Hindi/Marathi side-by-side with Editable AI Clinical Notes; 3) Jan Aushadhi vs Branded Medicine Price Savings Comparator with generic chemical name search and INR savings badge."
+    ],
+    "dos_and_donts": [
+      "Do: one primary button per screen; prominent [MOCKED INTEGRATION] and [AI DRAFT] pill notices; persistent role switcher toolbar so judges seamlessly view Patient, Receptionist, Doctor and Admin views; clear medical disclaimers on AI summaries.",
+      "Don't: cream or beige pages, gradients, glass or blur, small uppercase labels above headings, 01/02/03 section numbers, monospace labels, coloured card-edge stripes, cards inside cards, italic or serif numbers, emoji icons."
+    ]
+  },
+  "screens": [
+    "In build order; screen 1 is what the main user sees after signing in.",
+    "1. `/queue` Queueless OPD Live Board & Token Tracker: Receptionist, Doctor & Patient view; answers 'Who is currently being seen, who is next, and how long is the wait?'; top alert bar with seeded hospital selector, summary stats (Total Registered, In Chamber, Waiting, Avg Wait 18m), active doctor selector tabs, live queue table/cards with status transition buttons (Call Next, Near Turn, Mark Done, No Show), and live simulated SMS/WhatsApp log; main action 'Register Walk-In Patient'.",
+    "2. `/patient/track` Patient Queueless Pass & Booking: Patient on mobile/desktop; answers 'What is my token number, how many are ahead of me, and when should I arrive at Chamber 4?'; live perforated token card, real-time status banner (Near Turn WhatsApp ping simulated), appointment booking drawer with doctor specialty picker and slot generation; main action 'Book New Appointment'.",
+    "3. `/doctor/consultation` AI Doctor Consultation Assistant: Doctor; answers 'How can I quickly record this consultation with patient consent, get multilingual transcripts, and approve clinical notes?'; patient banner with vitals, consent checkbox toggle, audio recording simulator with visual waveform, transcript viewer with English/Hindi/Marathi language switcher, AI draft diagnosis/prescription editor, and audit approve button; main action 'Approve & Save Consultation Notes'.",
+    "4. `/discharge-decoder` Discharge Summary Simplifier: Patient & Clinician; answers 'What does this complex medical discharge slip mean in simple terms?'; drag-and-drop document upload (PDF/Image demo pre-loads), OCR extracted text panel, bulleted plain-language summary with translated Hindi/Marathi accordions and red-flag danger signs warning; main action 'Upload & Decode Discharge Summary'.",
+    "5. `/medicine-comparator` Jan Aushadhi Medicine Price Comparator: Patient & Pharmacist; answers 'How much can I save on my prescribed medicines by choosing quality generic alternatives?'; ingredient/strength search bar, side-by-side branded medicine (e.g., Augmentin 625mg ₹210) versus Pradhan Mantri Jan Aushadhi generic (Amoxicillin+Clavulanate ₹55) with INR ₹155 savings percentage pill, dosage guidance and verified source badge; main action 'Compare Medicine'.",
+    "6. `/admin/audit` Hospital Governance & Audit Logs: Hospital Admin; answers 'Who performed queue overrides, which SMS alerts fired, and what AI drafts were accepted?'; tabular audit trail of token bumps, status overrides with doctor/receptionist actor stamps, mock SMS/WhatsApp delivery log with recipient numbers and message payloads; main action 'Export Audit Log'."
+  ],
+  "first_run": [
+    "Demo data: Apex Super Speciality Hospital, Bandra West, Mumbai; 4 seeded doctors (Dr. Rajesh Sharma - Cardiology, Dr. Priya Nair - General Medicine, Dr. Amit Kulkarni - Pediatrics, Dr. Sunita Deshmukh - Orthopedics); 14 active OPD tokens (#OPD-101 to #OPD-114) spanning Waiting, Near Turn, Called, In Consultation and Done states; 3 pre-seeded discharge summaries with realistic coronary and pediatric discharge notes; 10 common Indian pharmaceutical comparator records with Jan Aushadhi prices in INR (₹); seeded mock notification log showing WhatsApp and SMS delivery status to +91 98200 XXXXX.",
+    "The sign-in page shows the brand moment, quick one-click role demo credentials switcher (Patient: Rohan Verma, Receptionist: Anita Desai, Doctor: Dr. Priya Nair, Admin: Col. R. Menon), and clear Clerk integration indicator."
+  ],
+  "customer_pages": [
+    "Patients come to track their live token, avoid sitting for hours in crowded OPD corridors, decode hospital discharge advice into everyday language, and compare prescription costs.",
+    "Trust from checkable facts: NABH-accredited demo facility badge, emergency contact +91 22 2650 9999, registered pharmacy partner Jan Aushadhi Kendra code #JAK-4001, and clinical AI accuracy disclaimer noting all AI drafts require registered medical practitioner approval."
+  ]
+}
