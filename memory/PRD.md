@@ -35,6 +35,12 @@ Patient (books/tracks token, reads discharge, compares prices), Receptionist (wa
 - Role login entry points: landing "Staff login" + 4 role cards (/sign-in?as=role), sign-in role picker with hints, toast when chosen staff role isn't assigned yet
 - Testing: iteration_3 frontend 100%
 
+## Implemented (2026-12-06, iteration 4)
+- LIVE AI (Emergent LLM key): Whisper speech-to-text for doctor recordings (auto language detect, speaker turns, English translation), GPT-5.6-terra translation EN/HI/MR, AI draft notes from real transcript, AI OCR for discharge images, AI plain-language discharge summary (EN/HI/MR, source-line linked); "Use demo audio" + bundled sample stay canned
+- Patients can upload their own discharge report (saved to their own email) and get an instant summary
+- Login warning only when a patient account picked a staff role
+- Testing: iteration_4 backend 42/42, frontend 100%; then empty-mic 400, notes reset on re-record, better plain-language prompt
+
 ## Backlog
 - P0: Set ADMIN_EMAIL for the real admin; demo accounts exist only on preview Clerk instance
 - P1: Real Twilio SMS/WhatsApp provider; real STT/translation/LLM notes/OCR (Emergent LLM key)

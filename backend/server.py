@@ -602,6 +602,8 @@ async def recording(cid: str, duration_sec: int = Form(0, ge=0, le=7200), source
     if c["notes_status"] == "approved":
         raise HTTPException(status_code=400, detail="Notes are already approved")
     audio = await file.read() if file and source == "microphone" else b""
+    if source == "microphone" and len(audio) < 1000:
+        raise HTTPException(status_code=400, detail="The recording is empty. Please record again and speak clearly.")
     if len(audio) > 25 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Recording is larger than 25 MB")
     if audio:
@@ -627,6 +629,7 @@ async def recording(cid: str, duration_sec: int = Form(0, ge=0, le=7200), source
         rec = {"duration_sec": duration_sec, "size_bytes": 0, "source": "demo", "stt_provider": "mock", "at": now_iso()}
         live = False
     await db.consultations.update_one({"id": c["id"]}, {"$set": {"recording": rec, "transcript": transcript, "live": live,
+                                                                "notes": None, "notes_status": "none",
                                                                 "updated_at": now_iso()}})
     await audit(member, "consultation.transcribed", c["token_no"], {"provider": rec["stt_provider"]})
     return await get_consultation(cid, member)

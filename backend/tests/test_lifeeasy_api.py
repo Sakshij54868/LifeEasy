@@ -126,8 +126,8 @@ class TestPatient:
         for d in [(TODAY - timedelta(days=1)).isoformat(), (TODAY + timedelta(days=8)).isoformat(), "bad"]:
             assert post("patient2", "/appointments", json={"doctor_id": "doc-rajesh", "date": d}).status_code == 400
 
-    def test_patient2_no_discharges(self):
-        assert get("patient2", "/discharges").json() == []
+    def test_patient2_discharges_own_only(self):
+        assert all(x["patient_email"] == TOK["patient2"]["email"].lower() for x in get("patient2", "/discharges").json())
 
     def test_patient1_discharges(self):
         d = get("patient", "/discharges").json()
@@ -212,10 +212,10 @@ class TestConsultation:
         assert get("doctor", f"/consultations/{cid}").status_code == 404
         assert get("patient", f"/consultations/{cid}").status_code == 403
         # recording blocked without consent
-        assert post("doctor2", f"/consultations/{cid}/recording", json={"source": "demo"}).status_code == 400
+        assert post("doctor2", f"/consultations/{cid}/recording", data={"source": "demo"}).status_code == 400
         assert post("doctor2", f"/consultations/{cid}/draft").status_code == 400
         assert post("doctor2", f"/consultations/{cid}/consent", json={"given": True, "method": "verbal"}).json()["consent"]["given"]
-        r = post("doctor2", f"/consultations/{cid}/recording", json={"source": "demo", "duration_sec": 30})
+        r = post("doctor2", f"/consultations/{cid}/recording", data={"source": "demo", "duration_sec": "30"})
         assert r.status_code == 200 and r.json()["transcript"]["en"]
         for lang in ("hi", "mr"):
             t = post("doctor2", f"/consultations/{cid}/translate/{lang}").json()["transcript"]
@@ -239,7 +239,7 @@ class TestDischarge:
     def test_sample_create_read(self):
         s = get("receptionist", "/discharges/sample").json()
         assert len(s["text"]) > 50
-        assert get("patient", "/discharges/sample").status_code == 403
+        assert get("patient", "/discharges/sample").status_code == 200  # patients may now upload their own report
         r = post("receptionist", "/discharges", json={"patient_name": "TEST_Discharge", "patient_email": "test_dc@example.com",
                                                       "text": s["text"], "ocr_method": "sample"})
         assert r.status_code == 200, r.text

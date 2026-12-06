@@ -51,7 +51,9 @@ async def structure_transcript(text: str) -> dict:
         '{"language": "<ISO code of the spoken language>", "original": ["Doctor: ...", ...], "en": ["Doctor: ...", ...]} '
         "where 'en' is a faithful English translation of 'original' line by line.\n\nTranscript:\n" + text)
     data = _json(raw)
-    return {"language": data.get("language", "en"), "original": data.get("original") or [text], "en": data.get("en") or [text]}
+    lang = str(data.get("language", "en")).strip().lower()
+    lang = {"hindi": "hi", "marathi": "mr", "english": "en"}.get(lang, lang[:2])
+    return {"language": lang, "original": data.get("original") or [text], "en": data.get("en") or [text]}
 
 
 async def translate_lines(lines: list[str], lang: str) -> list[str]:
@@ -70,7 +72,7 @@ async def draft_notes(lines: list[str]) -> dict:
         "You draft clinical notes for a doctor to review. Use only facts stated in the transcript; leave a field empty if not "
         "discussed. Reply with JSON only.",
         'Return JSON {"chief_complaint": "", "history": "", "examination": "", "diagnosis": "", "plan": "", '
-        '"prescriptions": ["drug strength - dose, frequency, duration"]} in English.\n\nTranscript:\n' + "\n".join(lines))
+        '"prescriptions": ["<drug> <strength> - <dose>, <frequency>, <duration>"]} in English. Do not repeat the strength; write "duration not stated" only if it was not said.\n\nTranscript:\n' + "\n".join(lines))
     d = _json(raw)
     keys = ["chief_complaint", "history", "examination", "diagnosis", "plan"]
     return {**{k: str(d.get(k, "") or "") for k in keys}, "prescriptions": [str(p) for p in (d.get("prescriptions") or [])]}
@@ -95,7 +97,10 @@ async def simplify(text: str) -> dict:
         "Group the content into these sections (skip empty ones): diagnosis (why admitted), course (what was done), "
         "medicines (each medicine with how/when to take it), care (home care advice), follow_up (next visit), warning "
         "(when to return to hospital immediately). For every item give source_line (the line number it comes from) and "
-        "plain text in English (en), Hindi (hi) and Marathi (mr). Keep medicine names and numbers unchanged. Return JSON: "
+        "a fully rewritten plain-language explanation in English (en), Hindi (hi) and Marathi (mr). Write hi and mr fully in "
+        "Devanagari (only medicine brand names and numbers may stay as-is). Expand all medical shorthand into everyday words, "
+        "e.g. '1-0-1' -> 'one tablet in the morning and one at night', OD -> once a day, BD -> twice a day, TDS -> three times "
+        "a day, SOS -> only when needed, 'x 5 days' -> 'for 5 days'. Never copy the source line unchanged. Return JSON: "
         '{"sections": [{"key": "medicines", "items": [{"source_line": 7, "en": "", "hi": "", "mr": ""}]}]}'
         "\n\nDocument (line-numbered):\n" + numbered)
     data = _json(raw)
