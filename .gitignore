@@ -99,3 +99,11 @@ frontend/node_modules/.cache/default-development/0.pack
 .emergent/cron/
 .emergent/markers/
 .emergent/stripped_env_names
+
+# Do not upload private or internal files
+/backend/.env
+/frontend/.env
+/memory/test_credentials.md
+/scripts/demo_users.py
+/test_reports/
+/backend/tests/
