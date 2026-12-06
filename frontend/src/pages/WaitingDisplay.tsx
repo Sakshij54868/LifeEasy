@@ -90,11 +90,11 @@ export default function WaitingDisplay() {
 
   return (
     <div className="min-h-screen bg-[#062a2e] text-white" data-testid="waiting-display">
-      <header className="flex items-center justify-between gap-6 border-b border-white/10 px-8 py-5">
-        <div className="flex items-center gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-4 py-5 sm:px-8">
+        <div className="flex min-w-0 items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-teal-800"><HeartPulse className="h-8 w-8" /></div>
           <div>
-            <div className="text-3xl font-semibold">{data?.hospital ?? "Life Easy"} · OPD</div>
+            <div className="text-2xl font-semibold sm:text-3xl">{data?.hospital ?? "Life Easy"} · OPD</div>
             <div className="text-teal-200">Please wait for your token number. Alerts also arrive on SMS / WhatsApp.</div>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function WaitingDisplay() {
         </div>
       </header>
       {isError && <div className="px-8 py-4 text-amber-300">Connection lost. Retrying…</div>}
-      <main className="grid gap-6 p-8 lg:grid-cols-[1fr_340px]">
+      <main className="grid gap-6 p-4 sm:p-8 lg:grid-cols-[1fr_340px]">
         <div className="grid gap-6 md:grid-cols-2">
           {data?.boards.map((b) => <DoctorBoard key={b.room} b={b} flash={flashRooms.includes(b.room)} />)}
         </div>

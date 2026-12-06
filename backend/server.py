@@ -252,7 +252,7 @@ async def change_status(token: dict, status: str, reason: str, member: dict) -> 
     if (out_of_order or reopened) and not reason.strip():
         raise HTTPException(status_code=400, detail="A reason is required for out-of-order or reopened tokens")
     update = {"status": status, "updated_at": now_iso()}
-    if status == "called":
+    if status in SERVING and not token.get("called_at"):
         update["called_at"] = now_iso()
     if status in TERMINAL:
         update["completed_at"] = now_iso()
@@ -396,7 +396,7 @@ async def waiting_room_display():
             "waiting": len(line), "est_wait_min": (len(line) + len(serving)) * d["avg_consult_min"],
         })
         called += [{"token_no": t["token_no"], "room": d["room"], "called_at": t["called_at"]}
-                   for t in tokens if t.get("called_at") and t["status"] in SERVING]
+                   for t in tokens if t.get("called_at")]
     called.sort(key=lambda x: x["called_at"], reverse=True)
     return {"hospital": HOSPITAL["name"], "date": date, "boards": boards, "recent_calls": called[:6]}
 

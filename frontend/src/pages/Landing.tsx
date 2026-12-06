@@ -61,7 +61,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="relative flex justify-center lg:justify-end">
-          <img src="/images/reception.jpg" alt="Hospital reception desk helping a patient" className="h-[520px] w-full max-w-md rounded-2xl object-cover object-bottom" />
+          <img src="/images/reception.jpg" alt="Hospital reception desk helping a patient" className="h-[340px] w-full max-w-md rounded-2xl object-cover object-bottom sm:h-[520px]" />
           <div className="absolute -bottom-6 left-0 w-[85%] max-w-sm sm:left-6 lg:-left-10"><TokenPreview /></div>
         </div>
       </section>

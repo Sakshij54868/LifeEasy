@@ -24,6 +24,12 @@ Patient (books/tracks token, reads discharge, compares prices), Receptionist (wa
 - Admin: users & roles (doctor link), audit/overrides/alerts tabs, CSV export, reset demo queues
 - Testing: iteration_1 backend 28/28, frontend flows pass; mobile overflow + near-turn demotion + closed-visit guard fixed afterwards
 
+## Implemented (2026-12-06, iteration 2)
+- ADMIN_EMAIL = sakshijadhav54868@gmail.com (admin on first verified sign-up)
+- Public waiting-room TV page /display (GET /api/display): Now serving per chamber, next 3, waiting/ETA, recently called, flash + optional chime, fullscreen; token numbers only (no patient details)
+- Hospital theme: medical-cross pattern, hospital photos (stored in /frontend/public/images) on landing, sign-in, and page hero banners
+- Testing: iteration_2 backend 32/32; display called_at/recent-calls + mobile header fixes applied after
+
 ## Backlog
 - P0: Set ADMIN_EMAIL for the real admin; demo accounts exist only on preview Clerk instance
 - P1: Real Twilio SMS/WhatsApp provider; real STT/translation/LLM notes/OCR (Emergent LLM key)

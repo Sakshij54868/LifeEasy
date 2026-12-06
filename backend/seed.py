@@ -85,6 +85,8 @@ async def seed_tokens(db, date: str) -> None:
             "source": source, "status": status, "patient_user_id": None, "patient_email": None, "slot": "",
             "created_by": "seed", "created_at": _now(), "updated_at": _now(), "demo": True,
         }
+        if status in ("called", "in_consultation", "done"):
+            token["called_at"] = _now()
         await db.tokens.insert_one(token)
         if status == "near_turn" and phone:
             for channel in ("sms", "whatsapp"):
