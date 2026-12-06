@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BellRing, FileText, HeartPulse, Mic, Pill, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/common";
+import { LOGIN_ROLES } from "@/lib/loginRoles";
 
 const FEATURES = [
   { icon: Ticket, title: "Queueless tokens", text: "Online bookings and walk-ins share one fair queue per doctor, with live position and wait time." },
@@ -40,8 +41,9 @@ export default function Landing() {
         </div>
         <div className="flex gap-2">
           <Button asChild variant="ghost" className="hidden sm:inline-flex" data-testid="landing-display-btn"><a href="/display">Waiting-room display</a></Button>
-          <Button asChild variant="ghost" data-testid="landing-signin-btn"><Link to="/sign-in">Sign in</Link></Button>
-          <Button asChild data-testid="landing-signup-btn"><Link to="/sign-up">Create account</Link></Button>
+          <Button asChild variant="outline" data-testid="landing-staff-login-btn"><Link to="/sign-in?as=doctor">Staff login</Link></Button>
+          <Button asChild variant="ghost" data-testid="landing-signin-btn"><Link to="/sign-in?as=patient">Sign in</Link></Button>
+          <Button asChild className="hidden sm:inline-flex" data-testid="landing-signup-btn"><Link to="/sign-up">Create account</Link></Button>
         </div>
       </header>
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-10 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
@@ -57,7 +59,20 @@ export default function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" data-testid="hero-get-started-btn"><Link to="/sign-up">Get started <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
-            <Button asChild size="lg" variant="outline" data-testid="hero-signin-btn"><Link to="/sign-in">I already have an account</Link></Button>
+            <Button asChild size="lg" variant="outline" data-testid="hero-signin-btn"><Link to="/sign-in?as=patient">I already have an account</Link></Button>
+          </div>
+          <div className="mt-8" data-testid="login-by-role">
+            <div className="mb-2 text-sm font-medium text-slate-700">Sign in to your workspace</div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {LOGIN_ROLES.map((r) => (
+                <Link key={r.key} to={`/sign-in?as=${r.key}`} data-testid={`landing-login-${r.key}`}
+                  className="group rounded-lg border border-slate-200 bg-white p-3 hover:border-emerald-600">
+                  <r.icon className="h-5 w-5 text-emerald-700" />
+                  <div className="mt-2 text-sm font-semibold text-slate-900">{r.label} login</div>
+                  <div className="mt-0.5 text-xs leading-snug text-slate-500">{r.blurb}</div>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
         <div className="relative flex justify-center lg:justify-end">

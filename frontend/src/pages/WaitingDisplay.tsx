@@ -99,6 +99,7 @@ export default function WaitingDisplay() {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          <a href="/" data-testid="display-home-link" className="rounded-lg border border-white/20 px-3 py-2 text-sm hover:bg-white/10">← Home</a>
           <button data-testid="display-sound-toggle" onClick={() => setSound((s) => !s)} className="rounded-lg border border-white/20 p-2.5 hover:bg-white/10" aria-label="Toggle chime">
             {sound ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
           </button>

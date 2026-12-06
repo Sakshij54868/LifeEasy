@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Download, Pill } from "lucide-react";
+import { AlertTriangle, Download, Pill } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErrorBox, Loading, PageHeader, Panel, SafetyNote, Tag } from "@/components/common";
@@ -29,7 +29,6 @@ export default function DischargeDetail() {
   const lines = (d.ocr_text ?? "").split("\n");
   return (
     <div>
-      <Link to="/discharges" className="mb-3 inline-flex items-center text-sm text-slate-600 hover:text-slate-900"><ArrowLeft className="mr-1 h-4 w-4" /> All summaries</Link>
       <PageHeader title={d.patient_name} subtitle={`${d.file_name || "Typed text"} · uploaded ${time(d.created_at)}`}
         tags={<><Tag kind={d.ocr_method === "mock-ocr" ? "mock" : "demo"}>{METHOD_LABEL[d.ocr_method]}</Tag><Tag kind="mock">MOCK TRANSLATION</Tag><Tag kind="demo">DEMO DATA</Tag></>}
         action={<Button variant="outline" data-testid="download-summary-btn" onClick={() => downloadText(`discharge_${d.patient_name.replace(/[^a-z0-9]+/gi, "_")}_${lang}.txt`, toText(d, sections))}><Download className="mr-2 h-4 w-4" /> Download</Button>} />

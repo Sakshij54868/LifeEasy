@@ -1,7 +1,7 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { UserButton } from "@clerk/react";
-import { Bell, ClipboardList, ExternalLink, FileText, HeartPulse, LayoutList, Monitor, Pill, ShieldCheck, Ticket, Users } from "lucide-react";
+import { ArrowLeft, Bell, ClipboardList, ExternalLink, FileText, HeartPulse, LayoutList, Monitor, Pill, ShieldCheck, Ticket, Users } from "lucide-react";
 import { useMe } from "@/lib/api";
 import { ROLE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,23 @@ const Brand = () => (
     </div>
   </div>
 );
+
+function BackBar({ home }: { home: string }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  if (pathname === home || pathname === "/") return null;
+  const parent = pathname.startsWith("/consultation/") ? "/queue"
+    : /^\/discharges\/.+/.test(pathname) ? "/discharges" : home;
+  const goBack = () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(parent));
+  return (
+    <div className="mb-4 flex items-center gap-3">
+      <button data-testid="back-btn" onClick={goBack} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </button>
+      <NavLink to={home} data-testid="back-home-link" className="text-sm text-slate-500 hover:text-slate-900">Home</NavLink>
+    </div>
+  );
+}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { data: me } = useMe();
@@ -84,7 +101,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5" />
           Hackathon prototype · synthetic patients only · SMS/WhatsApp, speech-to-text, translation, OCR and AI notes run in <b>MOCK mode</b>. Not for real clinical use.
         </div>
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{me && <BackBar home={me.role === "patient" ? "/patient" : "/queue"} />}{children}</div>
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-slate-200 bg-white px-1 py-1.5 lg:hidden" data-testid="mobile-nav">

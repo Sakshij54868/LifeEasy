@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, Loader2, Mic, Sparkles, Square, Wand2 } from "lucide-react";
+import { CheckCircle2, Loader2, Mic, Sparkles, Square, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -204,7 +204,6 @@ function NotesStep({ c, onUpdate }: { c: Consultation; onUpdate: (c: Consultatio
 export default function ConsultationPage() {
   const { tokenId } = useParams();
   const api = useApi();
-  const navigate = useNavigate();
   const [c, setC] = useState<Consultation | null>(null);
   const [error, setError] = useState("");
 
@@ -217,7 +216,6 @@ export default function ConsultationPage() {
   const step = (n: number, title: string, right?: React.ReactNode) => <span className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white">{n}</span>{title}{right}</span>;
   return (
     <div>
-      <Button variant="ghost" size="sm" className="mb-3 -ml-2" data-testid="back-to-queue-btn" onClick={() => navigate("/queue")}><ArrowLeft className="mr-1 h-4 w-4" /> Queue</Button>
       <PageHeader
         title={`${c.patient_name}`}
         image="/images/doctor.jpg"

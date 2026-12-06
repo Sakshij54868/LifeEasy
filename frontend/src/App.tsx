@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { toast } from "sonner";
+import { clearLoginRole, loginRole } from "@/lib/loginRoles";
+import { ROLE_LABEL } from "@/lib/format";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Show, SignIn, SignUp } from "@clerk/react";
 import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
@@ -25,6 +28,17 @@ const STAFF: Role[] = ["admin", "doctor", "receptionist"];
 
 function RoleHome() {
   const { data: me, isLoading, error } = useMe();
+  useEffect(() => {
+    if (!me) return;
+    const wanted = loginRole();
+    if (wanted !== "patient" && wanted !== me.role) {
+      toast.warning(`Your account is not set up as ${ROLE_LABEL[wanted]} yet`, {
+        description: "Ask the hospital admin to assign your role in Users & roles. You are signed in as " + ROLE_LABEL[me.role] + ".",
+        duration: 10000,
+      });
+    }
+    clearLoginRole();
+  }, [me]);
   if (isLoading) return <Loading />;
   if (error || !me) return <ErrorBox message="Could not load your account. Please refresh." />;
   return <Navigate to={me.role === "patient" ? "/patient" : "/queue"} replace />;
