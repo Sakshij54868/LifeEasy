@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 load_dotenv("/app/backend/.env")
 SK = os.environ["CLERK_SECRET_KEY"]
-PASSWORD = "LifeEasy-Demo-2026!"
+PASSWORD = os.environ["DEMO_USER_PASSWORD"]
 USERS = {
     "patient": ("Rohan", "Verma", "rohan.patient+clerk_test@example.com"),
     "receptionist": ("Anita", "Desai", "anita.reception+clerk_test@example.com"),
