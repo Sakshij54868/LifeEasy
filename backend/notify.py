@@ -10,7 +10,6 @@ TEMPLATES = {
     "cancelled": "Life Easy: Token {token_no} with {doctor} on {date} has been cancelled.",
 }
 
-
 class MockProvider:
     """Hackathon-safe provider: records the message instead of sending it."""
     name = "mock"
